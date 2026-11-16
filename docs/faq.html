@@ -123,6 +123,51 @@
             <a class="glass-btn" href="package_info.html">依赖库具体信息</a><br>
         </blockquote>
         <hr>
+
+        <h2>有关于为啥会出现报错，你看一下这个报错的例子</h2>
+        <pre><code class="custom-code">
+            Traceback (most recent call last):
+                File "C:\Users\37964\Desktop\2026代码\草稿.py", line 2, in <module>
+                    print(Client().users.get_all_top_10())
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+                File "E:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\berserk\clients\users.py", line 56, in get_all_top_10
+                    return self._r.get(path, fmt=LIJSON)
+                        ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+                File "E:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\berserk\session.py", line 173, in get
+                    return self.request(
+                        ~~~~~~~~~~~~^
+                        "GET",
+                        ^^^^^^
+                    ...<7 lines>...
+                        **kwargs,
+                        ^^^^^^^^^
+                    )
+                    ^
+                File "E:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\berserk\session.py", line 102, in request
+                    return fmt.handle(response, is_stream=stream, converter=converter)
+                        ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                File "E:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\berserk\formats.py", line 44, in handle
+                    return converter(self.parse(response))
+                                    ~~~~~~~~~~^^^^^^^^^^
+                File "E:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\berserk\formats.py", line 87, in parse
+                    return response.json(cls=self.decoder)
+                        ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+                File "E:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\models.py", line 974, in json
+                    return complexjson.loads(self.text, **kwargs)
+                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+                File "E:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\simplejson\__init__.py", line 533, in loads
+                    return cls(encoding=encoding, **kw).decode(s)
+                        ~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+                TypeError: JSONDecoder.__init__() got an unexpected keyword argument 'encoding'
+        </code></pre>
+
+        <h2>为何会出现有时访问api的时候程序会卡住那么0.2秒</h2>
+        <blockquote>
+            解答：<br>
+            这是访问api的时候固有的延迟<br>
+            我已经将一些延迟大的地方用线程处理好了<br>
+            延迟小于0.5秒的地方这个项目都不会处理
+        </blockquote>
     </div>
 </body>
 </html>

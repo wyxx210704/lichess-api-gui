@@ -5,8 +5,10 @@ from berserk import *
 import os.path
 from sys import argv
 
-from src.widgets import JsonTreeWidget
 from start_play_chess import turn_from_main
+from check_dir import check_dir
+
+from src.widgets import JsonTreeWidget
 from src.custom_api import *
 from src.input_dialogs import *
 from src.business_logic import *
@@ -205,4 +207,5 @@ def main():
         main()
 
 if __name__ == '__main__':
+    check_dir()
     main()

@@ -1,6 +1,6 @@
 {
     "tokens": {},
-    "auto_login":{
+    "auto_login": {
         "enable": false,
         "token": ""
     },

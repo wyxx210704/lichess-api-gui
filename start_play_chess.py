@@ -5,6 +5,7 @@ from typing import Callable
 from sys import argv
 import os
 
+from check_dir import check_dir
 from src.bot import BotMain
 from src.board import BoardMain
 from src.business_logic import login
@@ -59,4 +60,5 @@ def main():
         main()
 
 if __name__ == '__main__':
+    check_dir()
     main()

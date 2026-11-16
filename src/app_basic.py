@@ -2,8 +2,6 @@ from PyQt6.QtWidgets import *
 from PyQt6.QtCore import *
 import ctypes
 from ctypes import wintypes, byref
-import win32api
-import win32con
 import base64
 import hashlib
 import secrets
@@ -38,29 +36,6 @@ class MARGINS(ctypes.Structure):
         ("cyTopHeight", ctypes.c_int),
         ("cyBottomHeight", ctypes.c_int),
     ]
-
-def check_win11_version():
-    try:
-        # 打开注册表
-        key = win32api.RegOpenKeyEx(
-            win32con.HKEY_LOCAL_MACHINE,
-            r"SOFTWARE\Microsoft\Windows NT\CurrentVersion",
-            0,
-            win32con.KEY_READ
-        )
-        
-        product_name = win32api.RegQueryValueEx(key, "ProductName")[0]
-        build = int(win32api.RegQueryValueEx(key, "CurrentBuild")[0])
-        display_ver = win32api.RegQueryValueEx(key, "DisplayVersion")[0]
-        
-        win32api.RegCloseKey(key)
-        
-        if "Windows 11" in product_name and build >= 22621:
-            return True, f"{product_name} {display_ver}"
-        return False, product_name
-        
-    except Exception as e:
-        return False, str(e)
 
 def qwidget_set_dwm_system_backdrop(widget: QWidget, backdrop_type: int = DWMSBT_TRANSIENTWINDOW) -> int:
     if not widget.isWindow():

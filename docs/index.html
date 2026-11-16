@@ -189,20 +189,16 @@
         </blockquote>
         <hr>
 
-        <h1>项目介绍</h1>
+        <h2>项目介绍</h2>
         <ul>
             <li>本项目为wyxx210704原创项目，继承此项目请遵循MIT协议</li>
             <li>主要功能：为lichess api添加一个图形界面，方便控制</li>
         </ul>
         <a class="glass-btn" href="https://github.com/wyxx210704/lichess-api-gui" target="_blank">跳转到原项目</a>
 
-        <h1>使用教程</h1>
-
-        <h2>二、运行程序</h2>
+        <h2>运行程序</h2>
         <h3>python要求</h3>
         <ul>
-            <li><b>绝对不能</b>是python<b>3.14</b>，不然运行时候一登录，json就起冲突</li>
-            <li>建议<b>python3.13</b>，不仅能保持最新，而且又不会出现依赖冲突</li>
             <li>
                 必须有这几个库
                 <br>
@@ -213,12 +209,14 @@
                     <li>pyqt6-webengine</li>
                 </ul>
             </li>
+            <li>请不要有<b>simplejson库</b>，就是因为运行的时候就会起冲突</li>
+            <li>你可以先运行首页的<code>check.py</code>去检查运行环境</li>
             <li>满足以上要求即可运行</li>
         </ul>
 
         <h3>运行方式</h3>
         <p>
-            main.py从主程序运行
+            main.py从主程序运行<br>
             start_play_chess.py直接从下棋页面运行
         </p>
 
