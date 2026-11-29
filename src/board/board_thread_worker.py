@@ -1,11 +1,11 @@
-from PyQt6.QtCore import *
+from PySide6.QtCore import *
 from berserk import Client
 from berserk.types.bots import *#board的数据结构是一样的，不信就看board.py里面的example
 
 from .board_format import *
 
 class PlayChessStream(QObject):
-    send_dict = pyqtSignal(dict)
+    send_dict = Signal(dict)
 
     def __init__(self,client:Client,game_id:str):
         super().__init__()
@@ -18,17 +18,17 @@ class PlayChessStream(QObject):
             self.send_dict.emit(value)
 
 class EventListen(QObject):
-    ongoing_game_update = pyqtSignal(
+    ongoing_game_update = Signal(
         dict,                   
         str,                 
     )
 
-    challenge_update = pyqtSignal(   
+    challenge_update = Signal(   
         dict,                 
         str,               
     )
 
-    state_update = pyqtSignal(
+    state_update = Signal(
         str,
         list,
         list,

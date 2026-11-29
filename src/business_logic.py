@@ -1,7 +1,7 @@
 from berserk import *
 from berserk.exceptions import ResponseError
 import sys
-from PyQt6.QtWidgets import *
+from PySide6.QtWidgets import *
 from json import load,dump
 from typing import Callable
 
@@ -9,6 +9,7 @@ from .tools import *
 from .config_format import ConfigFormat
 from .costants import CONFIG
 from .app_basic import login_with_lichess
+from .input_dialogs import UserCanceledError
 
 def load_config_with_format() -> ConfigFormat:
     return load(open(
@@ -94,6 +95,12 @@ def login():
 def run_function(func:Callable):
     def wrapper():
         try:func()
+        except UserCanceledError:
+            QMessageBox.information(
+                None,
+                '消息',
+                '用户取消操作',
+            )
         except ResponseError as error:
             show_api_error_dialog(
                 error,

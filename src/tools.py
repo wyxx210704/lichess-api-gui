@@ -1,7 +1,6 @@
-from PyQt6.QtWidgets import *
-from PyQt6.QtGui import *
-from PyQt6.QtCore import *
-from PyQt6.QtWebEngineWidgets import QWebEngineView
+from PySide6.QtWidgets import *
+from PySide6.QtGui import *
+from PySide6.QtCore import *
 from typing import Generator
 from berserk import *
 from berserk.exceptions import ResponseError
@@ -104,6 +103,7 @@ class GameViewer(QMainWindow):
 class LoginDialog(QDialog):
     def __init__(self):
         super().__init__()
+        apply_style(self)
         self.layout_ = QVBoxLayout(self)
 
         self.setWindowTitle('选择权限')
@@ -174,6 +174,7 @@ class LoginDialog(QDialog):
 class ErrorMessageBox(QDialog):
     def __init__(self, file_name:str, line_number:int, error_type:str, error_message:str, title:str="错误", parent:QWidget|None=None):
         super().__init__(parent)
+        apply_style(self)
         self.layout_ = QFormLayout(self)
 
         self.setWindowTitle(title)
@@ -219,6 +220,7 @@ class ErrorMessageBox(QDialog):
 class ApiErrorMessageBox(QDialog):
     def __init__(self, error:ResponseError, title:str="错误", parent:QWidget|None=None):
         super().__init__(parent)
+        apply_style(self)
         self.layout_ = QFormLayout(self)
 
         self.setWindowTitle(title)
@@ -261,7 +263,7 @@ class ApiErrorMessageBox(QDialog):
 class SettingsWindow(QMainWindow):
     def __init__(self,client:Client):
         super().__init__()
-        self.scroll_area = QScrollArea(self)
+        self.scroll_area = SmoothScrollArea(self)
         self.setCentralWidget(self.scroll_area)
         self.scroll_area.setWidgetResizable(True)
 
@@ -296,6 +298,7 @@ class GeneratorToListDialog(QProgressDialog):
         self.setWindowTitle('进程执行中')
         self.setWindowFlags(self.windowFlags() | Qt.WindowType.WindowCloseButtonHint)
         self.canceled.connect(self.cancel_event)
+        apply_style(self)
 
         self.worker_thread = QThread()
         self.worker = GeneratorToListWorker(generator)

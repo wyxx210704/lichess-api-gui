@@ -1,5 +1,6 @@
-from PyQt6.QtWidgets import *
-from PyQt6.QtGui import *
+from PySide6.QtWidgets import *
+from PySide6.QtGui import *
+from PySide6.QtCore import Qt
 from traceback import print_exc
 from berserk import *
 import os.path
@@ -46,6 +47,18 @@ def main():
     game_menu = menu_bar.addMenu('对局')
     more_menu = menu_bar.addMenu('更多')
 
+    account_menu.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+    users_menu.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+    puzzles_menu.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+    game_menu.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+    more_menu.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+
+    account_menu.aboutToShow.connect(lambda:apply_style(account_menu,window))
+    users_menu.aboutToShow.connect(lambda:apply_style(users_menu,window))
+    puzzles_menu.aboutToShow.connect(lambda:apply_style(puzzles_menu,window))
+    game_menu.aboutToShow.connect(lambda:apply_style(game_menu,window))
+    more_menu.aboutToShow.connect(lambda:apply_style(more_menu,window))
+
     get_account = QAction('账号全部信息')
     get_account.setShortcut('Ctrl+Shift+A, I')
     get_account.triggered.connect(run_function(lambda:tree.set_dict(client.account.get())))
@@ -79,7 +92,9 @@ def main():
     get_crosstable = QAction('两个用户之间的对战数据')
     get_crosstable.setShortcut('Ctrl+Shift+U, C')
     get_crosstable.triggered.connect(run_function(lambda:tree.set_dict(client.users.get_crosstable(
-         
+        get_user_name(client,window,'输入第一个用户'),
+        get_user_name(client,window,'输入第二个用户'),
+        get_bool(window,'是否包含对阵数据')
     ))))
     users_menu.addAction(get_crosstable)
 

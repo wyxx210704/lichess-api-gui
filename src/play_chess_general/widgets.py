@@ -1,7 +1,8 @@
-from PyQt6.QtWidgets import *
+from PySide6.QtWidgets import *
 from typing import Callable
 
 from ..widgets import *
+from ..app_basic import apply_style
 
 class InfoButton(QToolButton):
     def __init__(self, info:dict, parent:QWidget|None = None):
@@ -12,6 +13,8 @@ class InfoButton(QToolButton):
         self.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
 
         self.menu_ = QMenu('详细信息',self)
+        self.menu_.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.menu_.aboutToShow.connect(lambda:apply_style(self.menu_,self.window()))
         self.setMenu(self.menu_)
         self.action = QWidgetAction(self.menu_)
         self.tree = JsonTreeWidget()

@@ -1,5 +1,5 @@
 from berserk import Client#用于类型注解
-from PyQt6.QtCore import *
+from PySide6.QtCore import *
 from traceback import print_exc
 from typing import Callable
 from sys import argv

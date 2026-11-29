@@ -1,16 +1,24 @@
-from PyQt6.QtWidgets import *
+from PySide6.QtWidgets import *
 from berserk import Client
 
 from .costants import PERFS
 from .input_dialog_tools import *
+
+class UserCanceledError(Exception):
+    def __init__(self):
+        super().__init__('用户取消了操作')
+
+class UserCanceled:
+    def __init__(self):
+        raise UserCanceledError
 
 def get_user_name(client:Client,parent:QWidget|None=None,title:str='输入用户'):
     dialog = GetUserNameDialog(client,parent)
     dialog.setWindowTitle(title)
 
     if dialog.exec() == QDialog.DialogCode.Accepted:
-        return dialog.get_user_name() if dialog.get_user_name() != '' else 'default'
-    else:return 'default'#默认值该用户真实存在，不信你就访问https://lichess.org/@default
+        return dialog.get_user_name() if dialog.get_user_name() != '' else UserCanceled()
+    else:return UserCanceled()
     
 def get_id(parent:QWidget|None=None,puzzles:bool=False,title:str='输入编号'):
     # puzzles的意思是获取的是谜题编号还是对局编号
@@ -23,8 +31,8 @@ def get_id(parent:QWidget|None=None,puzzles:bool=False,title:str='输入编号')
     if ok and text:
         return text
     else:
-        if puzzles:return 'OCfB9'#默认值就随便写一个谜题编号，不信你就访问https://lichess.org/api/puzzle/OCfB9
-        else:return 'OYzGF6fS'#默认值随便写一个已经结束的对局编号，不信你就访问https://lichess.org/api/game/OYzGF6fS
+        if puzzles:return UserCanceled()
+        else:return '6DiNH5jT'
     
 def get_item(parent:QWidget|None=None,title:str='选择一个选项',items:list[str]=PERFS):
     text, ok = QInputDialog.getItem(
@@ -50,7 +58,7 @@ def get_int(parent:QWidget|None=None,title:str='输入一个数字',min_:int=1,m
     )
 
     if ok and text:return text
-    else:return 1
+    else:return UserCanceled()
     
 def get_bool(parent:QWidget|None=None,text:str='是否执行操作'):
     button = QMessageBox.question(

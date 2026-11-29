@@ -1,6 +1,6 @@
-from PyQt6.QtWidgets import *
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import *
+from PySide6.QtWidgets import *
+from PySide6.QtCore import Qt
+from PySide6.QtGui import *
 from berserk import Client
 import chess
 import chess.variant
@@ -190,6 +190,7 @@ class BoardMain(QMainWindow):
 
     def open_dialog(self,text:str,deta:dict):
         dialog = QDialog(self)
+        apply_style(dialog)
         dialog.setWindowTitle('消息')
         layout = QVBoxLayout(dialog)
 

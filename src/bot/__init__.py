@@ -1,9 +1,8 @@
-from PyQt6.QtWidgets import *
-from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
-from PyQt6.QtMultimediaWidgets import QVideoWidget
+from PySide6.QtWidgets import *
+from PySide6.QtWebView import QWebView
 from berserk import Client
-from PyQt6.QtGui import QIcon
-from PyQt6.QtCore import QUrl
+from PySide6.QtGui import QIcon
+from PySide6.QtCore import QUrl
 
 '''
 from berserk.types.bots import GameEventInfo
@@ -32,24 +31,15 @@ class BotMain(QMainWindow):
         self.setWindowIcon(QIcon(ICON))
         self.resize(800,600)
 
-        '''
-        #暂时不确定搞不搞这个对话框
         QMessageBox.information(
             self,
             '功能已弃用',
             '由于此功能现存很多bug，所以打算暂时弃用'
         )
-        '''
 
-        self.player = QMediaPlayer()
-        self.audio_output = QAudioOutput()
-        self.player.setAudioOutput(self.audio_output)
-
-        self.video_widget = QVideoWidget(self)
-        self.setCentralWidget(self.video_widget)
-        self.player.setVideoOutput(self.video_widget)
-        self.player.setSource(QUrl.fromLocalFile(GENERAL_PATH + 'rickroll.mp4'))
-        self.player.play()
+        self.video = QWebView()
+        self.video.setUrl('https://player.bilibili.com/player.html?bvid=BV1GJ411x7h7')
+        self.setCentralWidget(QWidget.createWindowContainer(self.video,self))
 
         '''
         self.client = client
@@ -73,13 +63,7 @@ class BotMain(QMainWindow):
         self.start_thread()
 
         self.game_windows = cast(dict[str,QMdiSubWindow],{})
-        '''
 
-    def closeEvent(self, a0):
-        self.player.stop()
-        return super().closeEvent(a0)
-
-    '''
     def get_config(self):
         return cast(
             ConfigFormat,

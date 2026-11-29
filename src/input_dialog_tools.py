@@ -1,11 +1,14 @@
-from PyQt6.QtWidgets import *
+from PySide6.QtWidgets import *
 from berserk import Client
 from datetime import *
 from webbrowser import open as open_web
 
+from .app_basic import apply_style
+
 class GetUserNameDialog(QDialog):
     def __init__(self,client:Client,parent:QWidget|None = None):
         super().__init__(parent)
+        apply_style(self)
         self.layout_ = QVBoxLayout(self)
         self.layout_.addWidget(QLabel('请输入一个用户'))
 
@@ -84,6 +87,7 @@ class GetExportGameOprationDialog(QDialog):
         '''
 
         super().__init__(parent)
+        apply_style(self)
         self.setWindowTitle('导出对局选项')
         self.layout_ = QVBoxLayout(self)
         self.layout_.addWidget(QLabel('导出对局时要添加的一些东西'))
@@ -154,6 +158,7 @@ class GetExportGameScreeningDialog(QDialog):
         '''
     
         super().__init__(parent)
+        apply_style(self)
         self.setWindowTitle('导出对局筛选')
         self.layout_ = QFormLayout(self)
         self.layout_.addRow(QLabel('左侧复选框表示是否按该项筛选'))

@@ -1,7 +1,8 @@
-from PyQt6.QtWidgets import *
-from PyQt6.QtCore import *
+from PySide6.QtWidgets import *
+from PySide6.QtCore import *
 import ctypes
 from ctypes import wintypes, byref
+import platform
 import base64
 import hashlib
 import secrets
@@ -37,7 +38,23 @@ class MARGINS(ctypes.Structure):
         ("cyBottomHeight", ctypes.c_int),
     ]
 
-def qwidget_set_dwm_system_backdrop(widget: QWidget, backdrop_type: int = DWMSBT_TRANSIENTWINDOW) -> int:
+def check_win11_version():
+    try:
+        if platform.system() != "Windows":
+            return False
+
+        product_name = platform.system()          # 只有 "Windows"
+        build = int(platform.version().split('.')[-1])  # 如 '10.0.22621' -> 22621
+        # platform 拿不到 DisplayVersion，可读注册表或省略
+
+        if build >= 22621:
+            return True
+        return False
+
+    except Exception:
+        return False
+
+def qwidget_set_dwm_system_backdrop(widget: QWidget, backdrop_type: int) -> int:
     if not widget.isWindow():
         raise RuntimeError("传入必须是顶层窗口(isWindow()==True)，子控件没有顶层HWND，无法使用DWM SystemBackdrop")
 
@@ -64,13 +81,33 @@ def qwidget_set_dwm_system_backdrop(widget: QWidget, backdrop_type: int = DWMSBT
 
     return hr
 
-#-------------------------------------------以下为公开函数--------------------------------------------------
+def is_menu_outside_window(window: QWidget, menu: QMenu, pos: QPoint) -> bool:
+    menu.adjustSize()
+    win_rect = QRect(window.mapToGlobal(QPoint(0, 0)), window.size())
+    menu_rect = QRect(pos, menu.sizeHint())
 
-def apply_style(window:QWidget):
-    if True:#check_win11_version()[0]:
-        window.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        qwidget_set_dwm_system_backdrop(window)
-        window.setStyleSheet(open(GENERAL_PATH + 'style.qss','r',encoding='utf-8',errors='ignore').read())
+    # 只要菜单矩形不完全包含在窗口矩形内，就算超出
+    return not win_rect.contains(menu_rect)
+
+#-------------------------------------------以下为公开函数-----------------------------------------------------------
+
+def apply_style(window:QWidget,menu_parent:QWidget|None=None):
+    if check_win11_version():
+        match window:
+            case QMenu():
+                if is_menu_outside_window(menu_parent,window,menu_parent.mapToGlobal(QPoint(0,0))):
+                    qwidget_set_dwm_system_backdrop(window,DWMSBT_TRANSIENTWINDOW)
+                else:
+                    qwidget_set_dwm_system_backdrop(window,DWMSBT_MAINWINDOW)
+                window.activateWindow()
+            case QDialog():
+                window.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+                qwidget_set_dwm_system_backdrop(window,DWMSBT_TRANSIENTWINDOW)
+                window.setStyleSheet(open(GENERAL_PATH + 'style.qss','r',encoding='utf-8',errors='ignore').read())
+            case _:
+                window.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+                qwidget_set_dwm_system_backdrop(window,DWMSBT_MAINWINDOW)
+                window.setStyleSheet(open(GENERAL_PATH + 'style.qss','r',encoding='utf-8',errors='ignore').read())
 
 def login_with_lichess(
     scope: str = "",

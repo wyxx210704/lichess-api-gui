@@ -1,5 +1,5 @@
-from PyQt6.QtWidgets import *
-from PyQt6.QtCore import QThread,Qt
+from PySide6.QtWidgets import *
+from PySide6.QtCore import QThread
 from berserk import Client
 from berserk.types.challenges import ChallengeJson
 
@@ -54,7 +54,8 @@ class ChallengeWindow(QWidget):
         self.worker_thread.start()
 
     def create_challenge(self):
-        user_name = get_user_name(self.client,self,'输入被挑战的用户')
+        try:user_name = get_user_name(self.client,self,'输入被挑战的用户')
+        except UserCanceledError:return
         is_rated = get_bool(self,'是否排位')
         dialog = CreateChallengeDialog(self)
 
@@ -89,7 +90,8 @@ class ChallengeWindow(QWidget):
         )
 
     def challenge_ai(self):
-        ai_level = get_int(self,'输入AI等级',1,8)
+        try:ai_level = get_int(self,'输入AI等级',1,8)
+        except UserCanceledError:return
         dialog = CreateChallengeDialog(self)
 
         if dialog.exec() == QDialog.DialogCode.Accepted:
@@ -112,6 +114,12 @@ class ChallengeWindow(QWidget):
                 )
 
     def create_game(self):
+        QMessageBox.warning(
+            self,
+            '功能暂时关闭',
+            '此功能当前暂时不稳定，暂时不对外开放',
+        )
+        '''
         time = get_int(self,'输入基础时间（分钟）',0,180)
         incr = get_int(self,'输入每步增加时间（秒）',0,180)
         
@@ -171,6 +179,7 @@ class ChallengeWindow(QWidget):
 
         self.create_game_button.setEnabled(False)
         self.create_game_button.setText('等待中')
+        '''
 
     def create_game_end(self):
         self.create_game_button.setEnabled(True)

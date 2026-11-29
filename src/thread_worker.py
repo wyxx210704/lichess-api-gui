@@ -1,10 +1,10 @@
-from PyQt6.QtCore import *
+from PySide6.QtCore import *
 from typing import Generator
 from berserk.types.common import *
 from berserk import Client
 
 class GameViewerWorker(QObject):
-    send_dict = pyqtSignal(dict)
+    send_dict = Signal(dict)
 
     def __init__(self,generator:Generator):
         super().__init__()
@@ -16,7 +16,7 @@ class GameViewerWorker(QObject):
         self.thread().quit()
 
 class GeneratorToListWorker(QObject):
-    send_list = pyqtSignal(list)
+    send_list = Signal(list)
     
     def __init__(self,generator:Generator):
         super().__init__()

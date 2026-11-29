@@ -1,4 +1,4 @@
-from PyQt6.QtCore import QtMsgType,qInstallMessageHandler
+from PySide6.QtCore import QtMsgType,qInstallMessageHandler
 import sys
 from typing import *
 

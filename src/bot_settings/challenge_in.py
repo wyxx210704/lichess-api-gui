@@ -1,4 +1,4 @@
-from PyQt6.QtWidgets import *
+from PySide6.QtWidgets import *
 from typing import cast
 
 from .base import BaseMultiCheckboxWidget

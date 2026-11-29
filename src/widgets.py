@@ -1,7 +1,7 @@
-from PyQt6.QtWidgets import *
-from PyQt6.QtSvgWidgets import QSvgWidget
-from PyQt6.QtCore import *
-from PyQt6.QtGui import *
+from PySide6.QtWidgets import *
+from PySide6.QtSvgWidgets import QSvgWidget
+from PySide6.QtCore import *
+from PySide6.QtGui import *
 from json import *
 from datetime import *
 from berserk.types.common import *
@@ -10,6 +10,7 @@ from .translates import *
 from .config_format import FunctionSettings
 from .costants import CONFIG
 from .chess_general_logic import *
+from .app_basic import apply_style
 
 class JsonTreeWidget(QTreeWidget):
     def __init__(self, parent:QWidget|None=None):
@@ -25,6 +26,34 @@ class JsonTreeWidget(QTreeWidget):
             encoding='utf-8',
             errors='ignore',
         ))['function_settings']
+
+        self.setVerticalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
+        self._vel_y = 0.0
+        self._damp = 0.87       # 阻尼，越大滑得越久
+        self._threshold = 0.3   # 速度小于这个值就停止
+        self._timer = QTimer(self)
+        self._timer.setInterval(16)  # ~60fps
+        self._timer.timeout.connect(self._tick)
+    
+    def wheelEvent(self, event:QWheelEvent):
+        # 优先取 pixelDelta（高精度触控板），普通鼠标用 angleDelta
+        delta_y = event.pixelDelta().y()
+        if delta_y == 0:
+            delta_y = event.angleDelta().y() / 8.0
+    
+        self._vel_y -= delta_y
+        if not self._timer.isActive():
+            self._timer.start()
+        event.accept()
+    
+    def _tick(self):
+        sb = self.verticalScrollBar()
+        sb.setValue(sb.value() + round(self._vel_y))
+    
+        self._vel_y *= self._damp
+        if abs(self._vel_y) < self._threshold:
+            self._timer.stop()
+            self._vel_y = 0.0
     
     def set_integer(self, value:int):
         """显示整数"""
@@ -170,10 +199,12 @@ class JsonTreeWidget(QTreeWidget):
                         item.setText(1,value)
             else:
                 item.setText(1, str(value))
-
+    
     def contextMenuEvent(self, event:QContextMenuEvent):
         item = self.itemAt(event.pos())
         menu = QMenu()
+        menu.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        apply_style(menu,self.window())
 
         if item != None:
             copy_action = QAction('复制已选中的项')
@@ -208,7 +239,7 @@ class JsonTreeWidget(QTreeWidget):
             ))
 
 class NoStretchingSvgWidget(QSvgWidget):
-    wheel_scrolled = pyqtSignal(bool)
+    wheel_scrolled = Signal(bool)
 
     def __init__(self,parent:QWidget|None=None):
         super().__init__(parent)
@@ -496,7 +527,37 @@ class PlayerInfo(QGroupBox):
         {}#未登录
         {'aiLevel': 1}#首页【人机对弈】里面的内置引擎（不是bot账号）
 
-class GameInfoWidget(QScrollArea):
+class SmoothScrollArea(QScrollArea):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._vel_y = 0.0
+        self._damp = 0.87       # 阻尼，越大滑得越久
+        self._threshold = 0.3   # 速度小于这个值就停止
+        self._timer = QTimer(self)
+        self._timer.setInterval(16)  # ~60fps
+        self._timer.timeout.connect(self._tick)
+
+    def wheelEvent(self, event:QWheelEvent):
+        # 优先取 pixelDelta（高精度触控板），普通鼠标用 angleDelta
+        delta_y = event.pixelDelta().y()
+        if delta_y == 0:
+            delta_y = event.angleDelta().y() / 8.0
+
+        self._vel_y -= delta_y
+        if not self._timer.isActive():
+            self._timer.start()
+        event.accept()
+
+    def _tick(self):
+        sb = self.verticalScrollBar()
+        sb.setValue(sb.value() + round(self._vel_y))
+
+        self._vel_y *= self._damp
+        if abs(self._vel_y) < self._threshold:
+            self._timer.stop()
+            self._vel_y = 0.0
+
+class GameInfoWidget(SmoothScrollArea):
     def __init__(self,parent:QWidget|None=None):
         super().__init__(parent)
         self.setWidgetResizable(True)

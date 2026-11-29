@@ -1,11 +1,10 @@
-from PyQt6.QtCore import *
+from PySide6.QtCore import *
 from berserk import Client
 from time import sleep
 from berserk.types.common import *
-from berserk.exceptions import ResponseError
 
 class ChallengeListen(QObject):
-    challenge_update = pyqtSignal(dict)
+    challenge_update = Signal(dict)
 
     def __init__(self,client:Client):
         super().__init__()
@@ -20,8 +19,8 @@ class ChallengeListen(QObject):
             sleep(5)
 
 class CreateGameWorker(QObject):
-    end_event = pyqtSignal()
-    error_event = pyqtSignal(Exception)
+    end_event = Signal()
+    error_event = Signal(Exception)
 
     def __init__(self,client:Client,time: int,increment: int,rated: bool = False,variant: VariantKey = "standard",color: Color | Literal['random'] = "random",rating_range: str | tuple[int, int] | list[int] | None = None):
         super().__init__()
